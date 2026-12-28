@@ -18,7 +18,8 @@ import SwiftUI
         settings.hiddenItems = ["/Users/you/code/client-app/node_modules": "client-app"]
         settings.guideSeen = true
         let model = AppModel(demoSettings: settings, results: demoResults(), freeBytes: 21_400_000_000,
-                             totalBytes: 245_100_000_000)
+                             totalBytes: 245_100_000_000,
+                             diskParts: [.applications: 62_300_000_000, .files: 48_700_000_000, .macOS: 26_800_000_000])
 
         render(PopoverView(model: model), width: 424, to: dir.appending(path: "popover.png"))
         render(CleanSheet(model: model, items: model.selectedItems, recentlyUnticked: [], dismiss: {}).padding(12),

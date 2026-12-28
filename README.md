@@ -40,7 +40,7 @@ Built for small-disk Macs (it started on a 256 GB MacBook Air) where clearing ca
 <td width="50%" valign="top">
 <b>Scan results</b><br>
 <img src="docs/assets/popover.png" alt="Popover with four groups" width="360"><br>
-How much is ready to clean, and where free space will end up (the thin line on the bar). Right-click an item to reveal it in Finder.
+How much is ready to clean, what fills the disk, and where free space will end up (the thin line on the bar). Right-click an item to reveal it in Finder.
 </td>
 <td width="50%" valign="top">
 <b>Clean summary</b><br>
@@ -124,6 +124,7 @@ Anything moved to the Trash can be put back until you empty the Trash. The few p
 Handy extras:
 
 - **Menu bar broom:** shows your free space and turns orange when it drops below your low-space limit.
+- **What fills the disk:** the line under the bar shows used, total and free space. Click it to see how much is taken by applications, your files, macOS and the rest. This is only for information: DevBroom never cleans those. It is measured at most once an hour, or when you press Rescan.
 - **Item counts, sorting and search:** each category shows how many items it holds. Open it to sort by size, least recently used or name, and to search when it has more than 10 items.
 - **Hide from DevBroom:** right-click an item you always want to keep. It is never offered again until you unhide it in Settings.
 - **Keyboard:** ⌘R rescans, ⌘⏎ opens the Clean summary (nothing is removed before you confirm), ⌘, opens Settings, Esc closes.
@@ -168,7 +169,7 @@ xattr -dr com.apple.quarantine /Applications/DevBroom.app
 You may then see two more prompts:
 
 - **Notifications:** used only for the low disk space alert.
-- **Access to Desktop, Documents or Downloads:** the project search starts in your home folder. Saying no just skips that folder. You can narrow the search in Settings.
+- **Access to Desktop, Documents or Downloads:** the project search and the disk sizes start in your home folder. Saying no just skips that folder. You can narrow both in Settings. Photo libraries are never opened, so they count as Other.
 
 ## Settings
 
@@ -195,7 +196,7 @@ They were used recently, they need a re-download, or their app is running. You c
 Yes, Xcode downloads them again when you need them, but they are large (often 8 GB or more), so they are never ticked for you.
 
 **Does DevBroom need admin rights or Full Disk Access?**
-No. It only touches files in your own user folders and never asks for an admin password.
+No. It only removes files in your own user folders and never asks for an admin password.
 
 **Does it send any data anywhere?**
 No. DevBroom has no network code. Everything happens on your Mac.

@@ -32,10 +32,14 @@ let isBundled = Bundle.main.bundleIdentifier != nil
     /// Result of "Delete from Trash now" for `lastReport`.
     var trashPurge: (bytes: Int64, failures: [String])?
     var isPurging = false
+    /// Sizes of what DevBroom does not clean, without the items it found there (kept across launches).
+    var diskParts: [DiskPart: Int64] = [:]
+    var isMeasuringDisk = false
     /// When the last full scan finished (kept across launches).
     var lastScanned: Date? = UserDefaults.standard.object(forKey: "lastScanned") as? Date
 
     @ObservationIgnored private(set) var isOpen = false
+    @ObservationIgnored private var diskMeasured = UserDefaults.standard.object(forKey: "diskMeasured") as? Date
     @ObservationIgnored private var touched: Set<String> = []
     @ObservationIgnored private var scanTask: Task<Void, Never>?
     @ObservationIgnored private var notifier = LowSpaceNotifier(limitBytes: 0)
@@ -49,6 +53,9 @@ let isBundled = Bundle.main.bundleIdentifier != nil
     init() {
         settings = AppSettings()
         store.load().forEach(land)
+        for (name, size) in UserDefaults.standard.dictionary(forKey: "diskParts") as? [String: Int64] ?? [:] {
+            if let part = DiskPart(rawValue: name) { diskParts[part] = size }
+        }
         totalBytes = (try? home.resourceValues(forKeys: [.volumeTotalCapacityKey]))?.volumeTotalCapacity.map(Int64.init)
         if isBundled {
             UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
@@ -59,12 +66,14 @@ let isBundled = Bundle.main.bundleIdentifier != nil
         }
     }
 
-    init(demoSettings: AppSettings, results: [CategoryResult], freeBytes: Int64, totalBytes: Int64) {
+    init(demoSettings: AppSettings, results: [CategoryResult], freeBytes: Int64, totalBytes: Int64,
+         diskParts: [DiskPart: Int64] = [:]) {
         settings = demoSettings
         isDemo = true
         self.results = results
         self.freeBytes = freeBytes
         self.totalBytes = totalBytes
+        self.diskParts = diskParts
         lastScanned = Date().addingTimeInterval(-120)
         resetTicks()
     }
@@ -94,6 +103,7 @@ let isBundled = Bundle.main.bundleIdentifier != nil
         scanTask?.cancel()
         scanTask = nil
         isScanning = false
+        isMeasuringDisk = false
         resetTicks()
     }
 
@@ -104,7 +114,10 @@ let isBundled = Bundle.main.bundleIdentifier != nil
             .filter { defaultTicked($0, now: Date(), cutoffDays: settings.cutoffDays) }.map(\.id))
     }
 
-    func rescan() {
+    /// `measuringDisk`: also measure the rest of the disk again, even if that was done in the last hour.
+    func rescan(measuringDisk: Bool = false) {
+        if measuringDisk { diskMeasured = nil }
+        isMeasuringDisk = false
         refreshFreeSpace()
         scanTask?.cancel()
         for i in results.indices { results[i].status = .notUpdated }
@@ -132,8 +145,28 @@ let isBundled = Bundle.main.bundleIdentifier != nil
                 isScanning = false
                 lastScanned = Date()
                 if !isDemo { UserDefaults.standard.set(lastScanned, forKey: "lastScanned") }
+                await measureDisk()
             }
         }
+    }
+
+    /// Runs after a scan, so items found among the owner's files can be taken off. Takes seconds and walks
+    /// hundreds of thousands of files, so at most once an hour unless asked for.
+    private func measureDisk() async {
+        if let last = diskMeasured, abs(last.timeIntervalSinceNow) < 3600 { return }
+        isMeasuringDisk = true
+        let measurer = DiskMeasurer(home: home, scanRoots: settings.scanRoots)
+        for part in DiskPart.allCases {
+            let task = Task.detached(priority: .utility) { try measurer.measure(part) }
+            let size = try? await withTaskCancellationHandler { try await task.value } onCancel: { task.cancel() }
+            if Task.isCancelled { return }  // closing the panel or a newer scan has already reset the flag
+            guard let size else { continue }
+            diskParts[part] = part == .files ? max(size - measurer.bytesInFiles(results.flatMap(\.items)), 0) : size
+        }
+        isMeasuringDisk = false
+        diskMeasured = Date()
+        UserDefaults.standard.set(diskMeasured, forKey: "diskMeasured")
+        UserDefaults.standard.set(Dictionary(uniqueKeysWithValues: diskParts.map { ($0.key.rawValue, $0.value) }), forKey: "diskParts")
     }
 
     private enum ScanOutcome: Sendable { case result([CategoryResult]), hidden, cancelled }

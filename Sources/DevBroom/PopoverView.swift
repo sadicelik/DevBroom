@@ -102,7 +102,6 @@ struct PopoverView: View {
                 Text(bytes(model.selectedBytes)).font(.system(size: 30, weight: .bold)).monospacedDigit()
                 HStack(spacing: 4) {
                     Text("ready to clean")
-                    if let free = model.freeBytes { Text("· \(bytes(free)) free") }
                     scannedText
                 }
                 .font(.caption).foregroundStyle(.secondary)
@@ -110,7 +109,7 @@ struct PopoverView: View {
             .accessibilityElement(children: .combine)
             Spacer()
             if model.isScanning { ProgressView().controlSize(.small) }
-            Button { model.rescan() } label: { Image(systemName: "arrow.clockwise") }
+            Button { model.rescan(measuringDisk: true) } label: { Image(systemName: "arrow.clockwise") }
                 .buttonStyle(.borderless)
                 .accessibilityLabel("Rescan")
                 .help("Rescan")
@@ -137,41 +136,92 @@ struct PopoverView: View {
     }
 }
 
+private extension DiskPart {
+    var color: Color {
+        switch self {
+        case .applications: .orange
+        case .files: .teal
+        case .macOS: .gray
+        }
+    }
+}
+
+/// The disk as one bar, the used and free space in words, and (opened by a click) what fills the disk.
 private struct StorageBar: View {
     let model: AppModel
+    @State private var isOpen = false
 
     var body: some View {
-        let total = Double(max(model.totalBytes ?? 1, 1))
-        let free = Double(model.freeBytes ?? 0)
+        let total = max(model.totalBytes ?? 1, 1), free = model.freeBytes ?? 0
         let groups = CategoryGroup.allCases.map { group in
             let items = model.results.filter { $0.id.group == group }.flatMap(\.items)
             return (group: group, all: size(items), on: size(items.filter { model.selected.contains($0.id) }))
         }
-        let other = max(total - free - groups.reduce(0) { $0 + $1.all }, 0)
-        GeometryReader { g in
-            // Ticked part of each group solid, the rest faded; the line marks where free space ends after cleaning.
-            HStack(spacing: 0) {
-                ForEach(groups, id: \.group) { s in
-                    s.group.color.frame(width: g.size.width * s.on / total)
-                    s.group.color.opacity(0.35).frame(width: g.size.width * (s.all - s.on) / total)
+        let found = groups.reduce(0) { $0 + $1.all }
+        let shares = diskShares(used: total - free, found: found, measured: model.diskParts)
+        VStack(alignment: .leading, spacing: 5) {
+            GeometryReader { g in
+                let width = { (n: Int64) in g.size.width * Double(n) / Double(total) }
+                // Ticked part of each group solid, the rest faded; the line marks where free space ends after cleaning.
+                HStack(spacing: 0) {
+                    ForEach(groups, id: \.group) { s in
+                        s.group.color.frame(width: width(s.on))
+                        s.group.color.opacity(0.35).frame(width: width(s.all - s.on))
+                    }
+                    ForEach(DiskPart.allCases, id: \.self) { $0.color.frame(width: width(shares.parts[$0] ?? 0)) }
+                    Color.brown.frame(width: width(shares.other))
+                    Color.gray.opacity(0.2)
                 }
-                Color.gray.frame(width: g.size.width * other / total)
-                Color.gray.opacity(0.2)
+                .overlay(alignment: .leading) {
+                    if model.selectedBytes > 0 {
+                        Rectangle().fill(.primary).frame(width: 2)
+                            .offset(x: width(max(total - free - model.selectedBytes, 0)) - 1)
+                    }
+                }
             }
-            .overlay(alignment: .leading) {
-                if model.selectedBytes > 0 {
-                    Rectangle().fill(.primary).frame(width: 2)
-                        .offset(x: g.size.width * max(total - free - Double(model.selectedBytes), 0) / total - 1)
+            .frame(height: 10)
+            .clipShape(RoundedRectangle(cornerRadius: 5))
+            .accessibilityHidden(true)  // the line below says the same in words
+            if model.totalBytes != nil, model.freeBytes != nil {
+                Button { isOpen.toggle() } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: "chevron.right").font(.system(size: 8, weight: .bold))
+                            .rotationEffect(.degrees(isOpen ? 90 : 0)).accessibilityHidden(true)
+                        Text("\(bytes(total - free)) used of \(bytes(total))")
+                        Spacer()
+                        Text("\(bytes(free)) free")
+                    }
+                    .font(.caption).monospacedDigit().contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
+                .accessibilityValue(isOpen ? "expanded" : "collapsed")
+                .help("Show what fills the disk")
+            }
+            if isOpen {
+                VStack(spacing: 4) {
+                    row("Found by DevBroom", found, LinearGradient(colors: [.blue, .yellow], startPoint: .leading, endPoint: .trailing))
+                    ForEach(DiskPart.allCases, id: \.self) { row($0.title, shares.parts[$0], $0.color) }
+                    row("Other", shares.other, Color.brown)
+                        .help("App data, the Trash, and folders DevBroom can't or may not read")
+                }
+                .font(.caption).padding(.leading, 12)
             }
         }
-        .frame(height: 10)
-        .clipShape(RoundedRectangle(cornerRadius: 5))
-        .accessibilityElement()
-        .accessibilityLabel("\(bytes(Int64(total - free))) used, \(bytes(Int64(free))) free")
     }
 
-    private func size(_ items: [CleanItem]) -> Double { Double(items.reduce(0) { $0 + $1.sizeBytes }) }
+    /// `size` nil: not measured yet; its space is counted in Other until then.
+    private func row(_ title: String, _ size: Int64?, _ color: some ShapeStyle) -> some View {
+        HStack(spacing: 6) {
+            RoundedRectangle(cornerRadius: 2).fill(color).frame(width: 9, height: 9).accessibilityHidden(true)
+            Text(title)
+            Spacer()
+            Text(size.map(bytes) ?? (model.isMeasuringDisk || model.isScanning ? "measuring…" : "not measured"))
+                .monospacedDigit().foregroundStyle(.secondary)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func size(_ items: [CleanItem]) -> Int64 { items.reduce(0) { $0 + $1.sizeBytes } }
 }
 
 /// Checkbox symbol for `items`: all, some or none selected.
