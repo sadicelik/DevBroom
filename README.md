@@ -91,9 +91,10 @@ The panel has four groups: **Xcode & Simulators**, **Caches**, **Projects** and 
 | Category | Kind | How it's removed |
 |---|---|---|
 | Package caches: npm, Yarn, pnpm, pip, uv, Homebrew, CocoaPods, Gradle, Gradle wrapper, Cargo, Go modules, Bun | Rebuilds | Trash |
-| Package caches: Maven, Dart/Flutter | Re-download | Trash |
-| App caches (`~/Library/Caches`) | Rebuilds | Trash |
+| Package caches: Maven, Dart/Flutter, swifterpm | Re-download | Trash |
+| App caches: `~/Library/Caches`, and the cache folders that apps such as VS Code and Discord keep in `~/Library/Application Support` | Rebuilds | Trash |
 | Old VS Code and Cursor extension versions | Rebuilds | Trash |
+| Old Claude Code and Codex versions (never the current one or one that is running) | Re-download | Trash |
 
 ### Projects
 

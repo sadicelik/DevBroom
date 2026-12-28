@@ -7,6 +7,25 @@ public struct Locations: Sendable {
     private func h(_ path: String) -> URL { home.appendingPathComponent(path) }
 
     public var caches: URL { h("Library/Caches") }
+    public var applicationSupport: URL { h("Library/Application Support") }
+    /// Folders that Chromium-based apps (VS Code, Discord, ...) fill in Application Support and recreate by themselves.
+    static let appCacheFolders = ["Cache": "cache", "Code Cache": "code cache", "CachedData": "compiled code",
+                                  "CachedExtensionVSIXs": "saved extension installers"]
+    /// Such an app's own folder: it has `Local Storage`, which DevBroom never removes.
+    static func isChromiumApp(_ folder: URL) -> Bool {
+        let name = folder.lastPathComponent
+        return !name.hasPrefix(".") && !name.lowercased().hasPrefix("com.apple.") && name != "AddressBook"  // asks for Contacts
+            && FileManager.default.fileExists(atPath: folder.appending(path: "Local Storage").path)
+    }
+    /// Claude Code's newer versions are links into `bundles`.
+    var claudeVersions: URL { h(".local/share/claude/versions") }
+    var versionedTools: [VersionedTool] {
+        [VersionedTool(name: "Claude Code", current: h(".local/bin/claude"),
+                       folders: [claudeVersions.appending(path: "bundles"), claudeVersions])]
+            + [("Codex", "standalone"), ("Codex app server", "app-server-daemon")].map { name, folder in
+                VersionedTool(name: name, current: h(".codex/packages/\(folder)/current"), folders: [h(".codex/packages/\(folder)/releases")])
+            }
+    }
     public var derivedData: URL { h("Library/Developer/Xcode/DerivedData") }
     public var deviceSupportFolders: [URL] {
         ["iOS", "watchOS", "tvOS", "visionOS"].map { h("Library/Developer/Xcode/\($0) DeviceSupport") }
@@ -39,6 +58,8 @@ public struct Locations: Sendable {
          ("Cargo git", h(".cargo/git"), .rebuilds), ("Go modules", h("go/pkg/mod"), .rebuilds),
          ("Maven", h(".m2/repository"), .redownload), ("Bun", h(".bun/install/cache"), .rebuilds),
          ("uv", h(".cache/uv"), .rebuilds), ("pip", h(".cache/pip"), .rebuilds),
-         ("Dart/Flutter", h(".pub-cache"), .redownload), ("Gradle wrapper", h(".gradle/wrapper/dists"), .rebuilds)]
+         ("Dart/Flutter", h(".pub-cache"), .redownload), ("Gradle wrapper", h(".gradle/wrapper/dists"), .rebuilds),
+         // Not .rebuilds: projects' `.build/checkouts` link into it and stay broken until packages are installed again.
+         ("swifterpm", h(".cache/swifterpm"), .redownload)]
     }
 }

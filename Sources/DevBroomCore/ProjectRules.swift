@@ -129,7 +129,7 @@ func parseExtensionFolder(_ name: String) -> (id: String, version: [Int])? {
     return (name[idR].lowercased(), parts.compactMap { $0 })
 }
 
-private func compareVersions(_ a: [Int], _ b: [Int]) -> Int {
+func compareVersions(_ a: [Int], _ b: [Int]) -> Int {
     for i in 0..<max(a.count, b.count) {
         let x = i < a.count ? a[i] : 0, y = i < b.count ? b[i] : 0
         if x != y { return x < y ? -1 : 1 }

@@ -15,8 +15,10 @@ public struct RemovalGuard: Sendable {
         /// Newer category folders: only non-hidden direct children (no .DS_Store and the like).
         let strictFolders: [[String]]
         let avd: [String]
+        let applicationSupport: [String]
+        let toolFolders: [[String]]
 
-        enum Match { case no, other, build, avd }
+        enum Match { case no, other, build, avd, appCache, tool }
 
         func match(_ p: [String]) -> Match {
             // Never inside an app bundle (e.g. VS Code's bundled node_modules).
@@ -24,6 +26,11 @@ public struct RemovalGuard: Sendable {
             if p.count >= 2, extensionFolders.contains(Array(p.dropLast())) { return .other }
             if exact.contains(p) { return .other }
             let hidden = p.last?.hasPrefix(".") ?? true
+            // These two are checked further on disk in allows().
+            if p.count == applicationSupport.count + 2, p.starts(with: applicationSupport) {
+                return Locations.appCacheFolders[p[p.count - 1]] != nil ? .appCache : .no
+            }
+            if toolFolders.contains(Array(p.dropLast())) { return .tool }
             // LM Studio: <models>/<publisher>/<model>, neither hidden.
             if lmStudio.contains(where: { p.count == $0.count + 2 && p.starts(with: $0) }) {
                 return hidden || p[p.count - 2].hasPrefix(".") ? .no : .other
@@ -57,7 +64,8 @@ public struct RemovalGuard: Sendable {
     private let plain: Rules
     private let resolved: Rules
 
-    public init(locations: Locations, scanRoots: [URL]) {
+    public init(locations: Locations, scanRoots: [URL],
+                runningPrograms: @escaping @Sendable () -> [String] = DevBroomCore.runningPrograms) {
         func make(_ f: (URL) -> [String]) -> Rules {
             Rules(home: f(locations.home),
                   categoryFolders: ([locations.caches, locations.derivedData, locations.wallpaperVideos]
@@ -67,9 +75,12 @@ public struct RemovalGuard: Sendable {
                   extensionFolders: locations.editorExtensions.map { f($0.url) },
                   lmStudio: locations.lmStudioModels.map(f),
                   strictFolders: ([locations.androidSystemImages] + locations.xcodeExtras.map(\.url)).map(f),
-                  avd: f(locations.androidAVDs))
+                  avd: f(locations.androidAVDs), applicationSupport: f(locations.applicationSupport),
+                  toolFolders: locations.versionedTools.flatMap(\.folders).map(f))
         }
         home = locations.home
+        versionedTools = locations.versionedTools
+        self.runningPrograms = runningPrograms
         plain = make { $0.standardizedFileURL.pathComponents }
         resolved = make { $0.resolvingSymlinksInPath().pathComponents }
         editorExtensionFolders = locations.editorExtensions.map { $0.url.standardizedFileURL.pathComponents }
@@ -90,9 +101,16 @@ public struct RemovalGuard: Sendable {
             let isDir = (try? url.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == true
             return (url.pathExtension == "avd" && isDir) || (url.pathExtension == "ini" && !isDir)
         }
+        if a == .appCache || b == .appCache { return Locations.isChromiumApp(url.standardizedFileURL.deletingLastPathComponent()) }
+        if a == .tool || b == .tool {
+            return oldToolVersions(versionedTools, running: runningPrograms())
+                .contains { $0.url.standardizedFileURL.path == url.standardizedFileURL.path }
+        }
         return true
     }
 
+    private let versionedTools: [VersionedTool]
+    private let runningPrograms: @Sendable () -> [String]
     private let editorExtensionFolders: [[String]]
 
     private func isEditorExtensionChild(_ url: URL) -> Bool {

@@ -75,6 +75,7 @@ import SwiftUI
                               item(.packageCaches, "Maven", "~/.m2/repository", 1.1, 60, kind: .redownload)]),
             (.appCaches, [item(.appCaches, "Google Chrome", "com.google.Chrome", 1.8, 1, tags: [.appRunning]),
                           item(.appCaches, "Slack", "com.tinyspeck.slackmacgap", 0.7, 25)]),
+            (.oldTools, [item(.oldTools, "Claude Code 2.1.352", "~/.local/share/claude/versions", 0.3, 20)]),
             (.nodeModules, [item(.nodeModules, "landing-page", "~/code/landing-page", 1.3, 95), item(.nodeModules, "dashboard", "~/code/dashboard", 0.9, 2)]),
             (.projectBuilds, [item(.projectBuilds, "weather-app · Android build", "~/code/weather-app/app", 2.7, 48),
                               item(.projectBuilds, "ml-tools · Python .venv", "~/code/ml-tools", 1.6, 70)]),

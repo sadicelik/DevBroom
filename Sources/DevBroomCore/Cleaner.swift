@@ -124,6 +124,16 @@ public struct Cleaner: Sendable {
                     }
                 }
             }
+            // A Claude Code version in `bundles` has a link beside it, which now leads nowhere.
+            let versions = Locations(home: home).claudeVersions
+            if url.deletingLastPathComponent().standardizedFileURL.path == versions.appending(path: "bundles").standardizedFileURL.path {
+                for name in (try? FileManager.default.contentsOfDirectory(atPath: versions.path)) ?? [] {
+                    let link = versions.appending(path: name)
+                    guard let target = try? FileManager.default.destinationOfSymbolicLink(atPath: link.path),
+                          target.hasPrefix("bundles/\(url.lastPathComponent)/") else { continue }
+                    do { all.append(try trash(link)) } catch { note = "The link \(name) was left behind: \(error.localizedDescription)" }
+                }
+            }
             return (.trashed(bytes: item.sizeBytes), all, note)
         case .simctlDevice(let udid):
             return (await run(ToolLocator.xcrun, ["simctl", "delete", udid], item), [], nil)

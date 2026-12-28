@@ -7,12 +7,17 @@ public struct FileScanners: Sendable {
     let now: Date
     let cutoffDays: Int
     let runningBundleIDs: Set<String>
+    /// Lowercased names of the running apps.
+    let runningAppNames: Set<String>
+    let runningPrograms: @Sendable () -> [String]
     let removalGuard: RemovalGuard
 
-    public init(locations: Locations, scanRoots: [URL], now: Date, cutoffDays: Int, runningBundleIDs: Set<String>) {
+    public init(locations: Locations, scanRoots: [URL], now: Date, cutoffDays: Int, runningBundleIDs: Set<String>,
+                runningAppNames: Set<String> = [], runningPrograms: @escaping @Sendable () -> [String] = DevBroomCore.runningPrograms) {
         self.locations = locations; self.scanRoots = scanRoots; self.now = now
         self.cutoffDays = cutoffDays; self.runningBundleIDs = runningBundleIDs
-        removalGuard = RemovalGuard(locations: locations, scanRoots: scanRoots)
+        self.runningAppNames = runningAppNames; self.runningPrograms = runningPrograms
+        removalGuard = RemovalGuard(locations: locations, scanRoots: scanRoots, runningPrograms: runningPrograms)
     }
 
     /// Lists only what the Cleaner's guard would allow, so scanner and guard never disagree.
@@ -44,12 +49,22 @@ public struct FileScanners: Sendable {
 
     public func appCaches() throws -> CategoryResult {
         let pkg = Set(locations.packageCaches.map { $0.url.standardizedFileURL.path })
-        let items = try children(locations.caches).compactMap { u -> CleanItem? in
+        var items = try children(locations.caches).compactMap { u -> CleanItem? in
             let id = u.lastPathComponent
             if id.hasPrefix("com.apple.") || pkg.contains(u.standardizedFileURL.path) { return nil }
             var it = try makeItem(.appCaches, u, name: appName(id) ?? id, detail: id)
             if runningBundleIDs.contains(id) { it.tags.insert(.appRunning) }
             return it
+        }
+        for app in try children(locations.applicationSupport) where Locations.isChromiumApp(app) {
+            let folder = app.lastPathComponent
+            for (name, label) in Locations.appCacheFolders where exists(app.appending(path: name)) {
+                var it = try makeItem(.appCaches, app.appending(path: name), name: "\(folder == "Code" ? "VS Code" : folder) · \(label)",
+                                      detail: abbreviate(app.standardizedFileURL.path + "/" + name))
+                if it.sizeBytes < 10_000_000 { continue }  // each app has several nearly empty ones
+                if runningAppNames.contains(folder.lowercased()) || runningBundleIDs.contains(folder) { it.tags.insert(.appRunning) }
+                items.append(it)
+            }
         }
         return result(.appCaches, items)
     }
@@ -102,6 +117,13 @@ public struct FileScanners: Sendable {
             }
         }
         return result(.oldExtensions, items)
+    }
+
+    public func oldTools() throws -> CategoryResult {
+        let items = try oldToolVersions(locations.versionedTools, running: runningPrograms()).map {
+            try makeItem(.oldTools, $0.url, name: "\($0.tool) \($0.version)", detail: abbreviate($0.url.deletingLastPathComponent().path))
+        }
+        return result(.oldTools, items)
     }
 
     public func wallpaper() throws -> CategoryResult {

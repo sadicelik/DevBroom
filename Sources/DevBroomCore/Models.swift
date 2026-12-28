@@ -4,7 +4,7 @@ public enum CleanKind: String, Codable, Sendable { case rebuilds, redownload }
 
 public enum CategoryID: String, Codable, CaseIterable, Sendable {
     case derivedData, xcodeExtras, packageCaches, appCaches, nodeModules, projectBuilds, deviceSupport, wallpaper, aiModels,
-         androidEmulators, oldExtensions, simDevices, simRuntimes, docker
+         androidEmulators, oldExtensions, oldTools, simDevices, simRuntimes, docker
 
     public var title: String {
         switch self {
@@ -19,6 +19,7 @@ public enum CategoryID: String, Codable, CaseIterable, Sendable {
         case .wallpaper: "Wallpaper downloads"
         case .aiModels: "AI model downloads"
         case .oldExtensions: "Old editor extensions"
+        case .oldTools: "Old tool versions"
         case .simDevices: "Simulator devices"
         case .simRuntimes: "Simulator runtimes"
         case .docker: "Docker"

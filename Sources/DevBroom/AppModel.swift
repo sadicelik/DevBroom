@@ -123,9 +123,12 @@ let isBundled = Bundle.main.bundleIdentifier != nil
         for i in results.indices { results[i].status = .notUpdated }
         isScanning = true
         let now = Date()
+        let apps = NSWorkspace.shared.runningApplications
         let files = FileScanners(locations: Locations(home: home), scanRoots: settings.scanRoots, now: now,
                                  cutoffDays: settings.cutoffDays,
-                                 runningBundleIDs: Set(NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier)))
+                                 runningBundleIDs: Set(apps.compactMap(\.bundleIdentifier)),
+                                 runningAppNames: Set(apps.flatMap { [$0.localizedName, $0.bundleURL?.deletingPathExtension().lastPathComponent] }
+                                     .compactMap { $0?.lowercased() }))
         let tools = ToolScanners(runner: ProcessRunner(), home: home, now: now, cutoffDays: settings.cutoffDays)
         scanTask = Task {
             await withTaskGroup(of: (CategoryID, ScanOutcome).self) { group in
@@ -186,6 +189,7 @@ let isBundled = Bundle.main.bundleIdentifier != nil
         case .xcodeExtras: work = { [try files.xcodeExtras()] }
         case .androidEmulators: work = { [try files.androidEmulators()] }
         case .oldExtensions: work = { [try files.oldExtensions()] }
+        case .oldTools: work = { [try files.oldTools()] }
         case .wallpaper: work = { [try files.wallpaper()] }
         }
         // Detached keeps the file walk off the main actor; it does not inherit cancellation, so forward it.

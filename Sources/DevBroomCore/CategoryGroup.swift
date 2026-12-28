@@ -21,7 +21,7 @@ extension CategoryID {
     public var group: CategoryGroup {
         switch self {
         case .derivedData, .xcodeExtras, .deviceSupport, .simDevices, .simRuntimes: .xcode
-        case .packageCaches, .appCaches, .oldExtensions: .caches
+        case .packageCaches, .appCaches, .oldExtensions, .oldTools: .caches
         case .projectBuilds, .nodeModules: .projects
         case .aiModels, .androidEmulators, .docker, .wallpaper: .downloads
         }

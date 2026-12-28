@@ -11,7 +11,7 @@ import Foundation
     @Test func groupsMatchTheSpec() {
         #expect(CategoryGroup.allCases.map(\.title) == ["Xcode & Simulators", "Caches", "Projects", "Large downloads"])
         #expect(Set(CategoryGroup.xcode.categories) == [.derivedData, .xcodeExtras, .deviceSupport, .simDevices, .simRuntimes])
-        #expect(Set(CategoryGroup.caches.categories) == [.packageCaches, .appCaches, .oldExtensions])
+        #expect(Set(CategoryGroup.caches.categories) == [.packageCaches, .appCaches, .oldExtensions, .oldTools])
         #expect(Set(CategoryGroup.projects.categories) == [.projectBuilds, .nodeModules])
         #expect(Set(CategoryGroup.downloads.categories) == [.aiModels, .androidEmulators, .docker, .wallpaper])
     }
