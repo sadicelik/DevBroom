@@ -8,7 +8,9 @@ struct DevBroomApp: App {
     init() {
         NSApplication.shared.setActivationPolicy(.accessory)
         Screenshots.renderIfRequested()
-        _model = State(initialValue: AppModel())
+        let model = SelfCheck.isRequested ? Screenshots.demoModel() : AppModel()
+        _model = State(initialValue: model)
+        SelfCheck.startIfRequested(model)
     }
 
     var body: some Scene {

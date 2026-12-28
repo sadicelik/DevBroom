@@ -12,14 +12,7 @@ import SwiftUI
         SettingsWindow.isEnabled = false
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
 
-        let defaults = UserDefaults(suiteName: "DevBroomScreenshots")!
-        defer { defaults.removePersistentDomain(forName: "DevBroomScreenshots") }
-        let settings = AppSettings(defaults: defaults, home: URL(fileURLWithPath: "/Users/you"), registrar: { _ in })
-        settings.hiddenItems = ["/Users/you/code/client-app/node_modules": "client-app"]
-        settings.guideSeen = true
-        let model = AppModel(demoSettings: settings, results: demoResults(), freeBytes: 21_400_000_000,
-                             totalBytes: 245_100_000_000,
-                             diskParts: [.applications: 62_300_000_000, .files: 48_700_000_000, .macOS: 26_800_000_000])
+        let model = demoModel(), settings = model.settings
 
         render(PopoverView(model: model), width: 424, to: dir.appending(path: "popover.png"))
         render(CleanSheet(model: model, items: model.selectedItems, recentlyUnticked: [], dismiss: {}).padding(12),
@@ -34,9 +27,22 @@ import SwiftUI
         model.lastReport = report
         render(CleanSheet(model: model, items: trashed, recentlyUnticked: [], animated: false, dismiss: {}).padding(12),
                width: 424, to: dir.appending(path: "clean-done.png"))
-        defaults.removePersistentDomain(forName: "DevBroomScreenshots")  // exit(0) skips the defer
+        removeDemoSettings()
         exit(0)
     }
+
+    /// Example data only: this model never scans or saves. Call `removeDemoSettings()` when done with it.
+    static func demoModel() -> AppModel {
+        let settings = AppSettings(defaults: UserDefaults(suiteName: demoSuite)!, home: URL(fileURLWithPath: "/Users/you"), registrar: { _ in })
+        settings.hiddenItems = ["/Users/you/code/client-app/node_modules": "client-app"]
+        settings.guideSeen = true
+        return AppModel(demoSettings: settings, results: demoResults(), freeBytes: 21_400_000_000,
+                        totalBytes: 245_100_000_000,
+                        diskParts: [.applications: 62_300_000_000, .files: 48_700_000_000, .macOS: 26_800_000_000])
+    }
+
+    static func removeDemoSettings() { UserDefaults.standard.removePersistentDomain(forName: demoSuite) }
+    private static let demoSuite = "DevBroomScreenshots"
 
     private static func render(_ view: some View, width: CGFloat, to file: URL) {
         let host = NSHostingView(rootView: view.frame(width: width - 24)

@@ -225,7 +225,7 @@ swift test                    # run the tests
 scripts/build-release.sh      # build dist/DevBroom.app and dist/DevBroom.zip
 ```
 
-The release script builds a universal binary and signs it ad hoc.
+The release script runs the tests, builds a universal binary, signs it ad hoc, and opens the menu bar panel for a few seconds to check it. It makes no zip if anything fails. Don't click elsewhere while the panel is open: that closes it and fails the check.
 
 The README screenshots are drawn by the app itself from example data (no screen capture, no real files):
 
