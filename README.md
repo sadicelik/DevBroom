@@ -10,7 +10,7 @@
 ![Apple silicon and Intel](https://img.shields.io/badge/Apple%20silicon%20%7C%20Intel-universal-lightgrey)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-<img src="docs/assets/popover.png" alt="DevBroom popover with storage bar and categories" width="420">
+<img src="docs/assets/popover.png" alt="DevBroom popover with storage bar and four groups" width="420">
 
 </div>
 
@@ -37,13 +37,13 @@ Built for small-disk Macs (it started on a 256 GB MacBook Air) where clearing ca
 
 | Scan results | Clean summary |
 |---|---|
-| <img src="docs/assets/popover.png" alt="Popover with categories" width="300"> | <img src="docs/assets/clean-summary.png" alt="Clean summary before confirming" width="300"> |
+| <img src="docs/assets/popover.png" alt="Popover with four groups" width="300"> | <img src="docs/assets/clean-summary.png" alt="Clean summary before confirming" width="300"> |
 | How much is ready to clean, and where free space will end up (the thin line on the bar). Right-click an item to reveal it in Finder. | Everything that will happen, before anything happens. |
 
 | After cleaning | Settings |
 |---|---|
 | <img src="docs/assets/clean-done.png" alt="Result with Delete from Trash now" width="300"> | <img src="docs/assets/settings.png" alt="Settings window" width="300"> |
-| Get the space back straight away: delete only what DevBroom just moved from the Trash. | Recently-used window, low-space alert, project folders. |
+| A short broom sweep, then get the space back straight away: delete only what DevBroom just moved from the Trash. | Recently-used window, low-space alert, project folders. |
 
 | First run |
 |---|
@@ -52,12 +52,12 @@ Built for small-disk Macs (it started on a 256 GB MacBook Air) where clearing ca
 
 ## What it cleans
 
-Each row is one of two kinds:
+The panel has four groups: **Xcode & Simulators**, **Caches**, **Projects** and **Large downloads**. Open a group to see its categories and items. Each item is one of two kinds:
 
 - **Rebuilds:** your tools recreate it on their own. Ticked by default only if you haven't used it in the last 14 days.
-- **Re-download:** must be downloaded again later. Shows a warning and is **never** ticked by default.
+- **Re-download:** must be downloaded again later. Marked "re-download" and **never** ticked by default.
 
-### Xcode and Apple
+### Xcode & Simulators
 
 | Category | Kind | How it's removed |
 |---|---|---|
@@ -66,7 +66,15 @@ Each row is one of two kinds:
 | iOS DeviceSupport | Re-download | Trash |
 | Simulator devices | Re-download | `xcrun simctl delete`, permanent |
 | Simulator runtimes | Re-download | `xcrun simctl runtime delete`, permanent |
-| Wallpaper downloads | Re-download | Trash (only the downloaded videos) |
+
+### Caches
+
+| Category | Kind | How it's removed |
+|---|---|---|
+| Package caches: npm, Yarn, pnpm, pip, uv, Homebrew, CocoaPods, Gradle, Gradle wrapper, Cargo, Go modules, Bun | Rebuilds | Trash |
+| Package caches: Maven, Dart/Flutter | Re-download | Trash |
+| App caches (`~/Library/Caches`) | Rebuilds | Trash |
+| Old VS Code and Cursor extension versions | Rebuilds | Trash |
 
 ### Projects
 
@@ -75,24 +83,21 @@ Each row is one of two kinds:
 | `node_modules` | Rebuilds | Trash |
 | Project builds: HarmonyOS `build`, `oh_modules`, `.hvigor` · Android/Gradle `build`, `.gradle` · Flutter `build` · Xcode `build` · SwiftPM `.build` · Rust `target` · Python `.venv` · Next.js `.next`, Turborepo `.turbo`, Parcel `.parcel-cache` | Rebuilds | Trash |
 
-### Caches and downloads
+### Large downloads
 
 | Category | Kind | How it's removed |
 |---|---|---|
-| Package caches: npm, Yarn, pnpm, pip, uv, Homebrew, CocoaPods, Gradle, Gradle wrapper, Cargo, Go modules, Bun | Rebuilds | Trash |
-| Package caches: Maven, Dart/Flutter | Re-download | Trash |
-| App caches (`~/Library/Caches`) | Rebuilds | Trash |
 | AI model downloads: Hugging Face models and datasets, LM Studio models (one item per model), Ollama models (one item for all of them) | Re-download | Trash |
 | Android emulators (`~/.android/avd`) and SDK system images | Re-download | Trash |
-| Old VS Code and Cursor extension versions | Rebuilds | Trash |
 | Docker images, build cache and stopped containers | Re-download | `docker system prune -a -f`, permanent (volumes are never touched) |
+| Wallpaper downloads | Re-download | Trash (only the downloaded videos) |
 
 Anything moved to the Trash can be put back until you empty the Trash. The few permanent removals go through the vendor's own tool and need a second confirmation.
 
 ## How it works
 
-1. **Click the menu bar icon.** The last results appear at once, then each row refreshes as the new scan finishes. A small spinner marks the rows still scanning. The very first time, three short welcome cards explain the basics.
-2. **Pick what to clear.** Old, rebuildable items are already ticked. Open any row to tick or untick single items.
+1. **Click the menu bar icon.** The last results appear at once, then each group refreshes as the new scan finishes. A small spinner marks the groups still scanning. The very first time, three short welcome cards explain the basics.
+2. **Pick what to clear.** Old, rebuildable items are already ticked. Open a group to tick or untick categories and single items. Ticking a whole group selects only what rebuilds itself; re-downloads are ticked by category or one by one.
 3. **Press Clean.** A summary lists what moves to the Trash and what gets deleted permanently, with sizes.
 4. **Confirm.** DevBroom works through the list, skips anything that fails, and tells you what it moved.
 5. **Get the space back.** Press **Delete from Trash now** to permanently delete only what DevBroom just moved (it asks once more). Anything else in your Trash is left alone. Or keep it in the Trash and decide later.
@@ -100,12 +105,12 @@ Anything moved to the Trash can be put back until you empty the Trash. The few p
 Handy extras:
 
 - **Menu bar broom:** shows your free space and turns orange when it drops below your low-space limit.
-- **Item counts, sorting and search:** each row shows how many items it holds. Open a row to sort by size, least recently used or name, and to search rows with more than 10 items.
+- **Item counts, sorting and search:** each category shows how many items it holds. Open it to sort by size, least recently used or name, and to search when it has more than 10 items.
 - **Hide from DevBroom:** right-click an item you always want to keep. It is never offered again until you unhide it in Settings.
 - **Keyboard:** ⌘R rescans, ⌘⏎ opens the Clean summary (nothing is removed before you confirm), ⌘, opens Settings, Esc closes.
 - **Works with several screens:** Settings opens in front, on the screen your mouse is on.
 
-Closing the panel stops the scan straight away. Rows that didn't finish keep their old numbers and say "not updated".
+Closing the panel stops the scan straight away. Categories that didn't finish keep their old numbers and say "not updated".
 
 ## Safety rules
 
@@ -114,7 +119,7 @@ Closing the panel stops the scan straight away. Rows that didn't finish keep the
 3. **No waiting.** Opening the panel shows the last results at once.
 4. **Nothing removed without you.** Nothing is removed until you press Clean and confirm the summary.
 5. **Build folders need a project marker.** A build folder is listed only when its project file is present: next to it (for example `build.gradle` or `settings.gradle`, `pubspec.yaml`, `Cargo.toml`, `Package.swift`, `package.json`, `hvigorfile.ts`, an `.xcodeproj`), or inside it for `.venv`. Gradle's own `~/.gradle` cache is never treated as a project build. It is skipped when git tracks any file inside it. "Recently used" is measured over the whole project, so an edit in another module protects the build folder.
-6. **Re-downloads are never ticked.** AI models, Android emulators, simulators and other re-download items always start unticked and show the warning. A running Android emulator is also tagged "in use".
+6. **Re-downloads are never ticked.** AI models, Android emulators, simulators and other re-download items always start unticked, are marked "re-download", and are never selected by ticking a whole group. A running Android emulator is also tagged "in use".
 7. **Only old extension versions are offered.** DevBroom lists an editor extension only when a newer version of the same extension sits next to it, and never one listed in the editor's `extensions.json`. If that file is missing, nothing is offered.
 8. **One gatekeeper.** Every removal passes a single safety check that refuses anything outside the known locations, anything inside an app bundle, and symbolic links.
 
@@ -126,7 +131,7 @@ Closing the panel stops the scan straight away. Rows that didn't finish keep the
 Requirements:
 
 - macOS 14 Sonoma or later, on Apple silicon or Intel.
-- Optional: Xcode (for the simulator rows) and Docker Desktop (for the Docker row). Rows for tools you don't have are simply hidden, greyed out or empty.
+- Optional: Xcode (for the simulator categories) and Docker Desktop (for the Docker category). Categories for tools you don't have are simply hidden, greyed out or empty.
 
 ## First launch
 
