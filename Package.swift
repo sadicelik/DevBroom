@@ -7,6 +7,6 @@ let package = Package(
     targets: [
         .target(name: "DevBroomCore"),
         .executableTarget(name: "DevBroom", dependencies: ["DevBroomCore"]),
-        .testTarget(name: "DevBroomCoreTests", dependencies: ["DevBroomCore"]),
+        .testTarget(name: "DevBroomCoreTests", dependencies: ["DevBroomCore", "DevBroom"]),
     ]
 )

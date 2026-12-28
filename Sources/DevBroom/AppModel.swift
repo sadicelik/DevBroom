@@ -66,8 +66,7 @@ let isBundled = Bundle.main.bundleIdentifier != nil
         self.freeBytes = freeBytes
         self.totalBytes = totalBytes
         lastScanned = Date().addingTimeInterval(-120)
-        selected = Set(results.flatMap(\.items)
-            .filter { defaultTicked($0, now: Date(), cutoffDays: demoSettings.cutoffDays) }.map(\.id))
+        resetTicks()
     }
 
     // MARK: free space
@@ -95,6 +94,14 @@ let isBundled = Bundle.main.bundleIdentifier != nil
         scanTask?.cancel()
         scanTask = nil
         isScanning = false
+        resetTicks()
+    }
+
+    /// Back to the default ticks. A manual tick lasts until the panel closes, so it can't outlive later work on that item.
+    private func resetTicks() {
+        touched = []
+        selected = Set(results.flatMap(\.items)
+            .filter { defaultTicked($0, now: Date(), cutoffDays: settings.cutoffDays) }.map(\.id))
     }
 
     func rescan() {

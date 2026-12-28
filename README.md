@@ -133,7 +133,7 @@ Closing the panel stops the scan straight away. Categories that didn't finish ke
 
 ## Safety rules
 
-1. **Never touches active work.** Anything used in the last 14 days (you can change this) starts unticked and is tagged "recently used". Just before cleaning, items from an unfinished scan are checked again.
+1. **Never touches active work.** Anything used in the last 14 days (you can change this) starts unticked and is tagged "recently used". Ticks you change by hand last until the panel closes. Just before cleaning, items from an unfinished scan are checked again.
 2. **No background scanning.** It scans only while the panel is open. While closed, the only work is a cheap free-space check every minute.
 3. **No waiting.** Opening the panel shows the last results at once.
 4. **Nothing removed without you.** Nothing is removed until you press Clean and confirm the summary.
