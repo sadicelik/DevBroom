@@ -8,7 +8,7 @@ struct GuideView: View {
 
     private var cards: [(symbol: String, title: String, text: String)] { [
         ("arrow.triangle.2.circlepath", "Rebuilds vs Re-download",
-         "Rebuilds rows come back on their own, so old ones start ticked. Re-download rows (simulators, models, emulators) must be downloaded again later: they show an orange warning and are never ticked for you."),
+         "Rebuilds rows come back on their own, so old ones start ticked. Re-download rows (simulators, models, emulators) must be downloaded again later: they are marked re-download and are never ticked for you."),
         ("trash", "Most things go to the Trash first",
          "Clean moves most items to the Trash, so you can put them back. Simulators and Docker are removed for good, and DevBroom asks again first. To get Trash space back now, press Delete from Trash now after a clean: it deletes only what DevBroom just moved."),
         ("clock", "Recent work is left alone",

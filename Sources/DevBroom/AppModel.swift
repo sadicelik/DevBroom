@@ -204,6 +204,12 @@ let isBundled = Bundle.main.bundleIdentifier != nil
         if allOn { selected.subtract(ids) } else { selected.formUnion(ids) }
     }
 
+    /// A click on a group's checkbox: only items that rebuild themselves are added (see `toggledGroup`).
+    func toggle(group items: [CleanItem]) {
+        touched.formUnion(items.map(\.id))
+        selected = toggledGroup(items, selected: selected)
+    }
+
     var selectedItems: [CleanItem] { results.flatMap(\.items).filter { selected.contains($0.id) } }
     var selectedBytes: Int64 { selectedItems.reduce(0) { $0 + $1.sizeBytes } }
 
