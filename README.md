@@ -35,20 +35,39 @@ Built for small-disk Macs (it started on a 256 GB MacBook Air) where clearing ca
 
 ## Screenshots
 
-| Scan results | Clean summary |
-|---|---|
-| <img src="docs/assets/popover.png" alt="Popover with four groups" width="300"> | <img src="docs/assets/clean-summary.png" alt="Clean summary before confirming" width="300"> |
-| How much is ready to clean, and where free space will end up (the thin line on the bar). Right-click an item to reveal it in Finder. | Everything that will happen, before anything happens. |
-
-| After cleaning | Settings |
-|---|---|
-| <img src="docs/assets/clean-done.png" alt="Result with Delete from Trash now" width="300"> | <img src="docs/assets/settings.png" alt="Settings window" width="300"> |
-| A short broom sweep, then get the space back straight away: delete only what DevBroom just moved from the Trash. | Recently-used window, low-space alert, project folders. |
-
-| First run |
-|---|
-| <img src="docs/assets/guide.png" alt="First-run guide" width="300"> |
-| Three short cards explain the basics. Bring them back any time from Settings. |
+<table>
+<tr>
+<td width="50%" valign="top">
+<b>Scan results</b><br>
+<img src="docs/assets/popover.png" alt="Popover with four groups" width="360"><br>
+How much is ready to clean, and where free space will end up (the thin line on the bar). Right-click an item to reveal it in Finder.
+</td>
+<td width="50%" valign="top">
+<b>Clean summary</b><br>
+<img src="docs/assets/clean-summary.png" alt="Clean summary before confirming" width="360"><br>
+Everything that will happen, before anything happens.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<b>After cleaning</b><br>
+<img src="docs/assets/clean-done.png" alt="Result with Delete from Trash now" width="360"><br>
+A short broom sweep, then get the space back straight away: delete only what DevBroom just moved from the Trash.
+</td>
+<td width="50%" valign="top" rowspan="2">
+<b>Settings</b><br>
+<img src="docs/assets/settings.png" alt="Settings window" width="360"><br>
+Recently-used window, low-space alert, project folders.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<b>First run</b><br>
+<img src="docs/assets/guide.png" alt="First-run guide" width="360"><br>
+Three short cards explain the basics. Bring them back any time from Settings.
+</td>
+</tr>
+</table>
 
 ## What it cleans
 
