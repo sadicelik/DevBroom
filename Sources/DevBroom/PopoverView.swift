@@ -48,6 +48,7 @@ struct PopoverView: View {
         }
         .padding(12)
         .frame(width: 400)
+        .background(FitWindow())
         .onAppear { model.popoverOpened() }
         .onDisappear {
             cleanSheet = nil
