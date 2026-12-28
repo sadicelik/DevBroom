@@ -34,4 +34,12 @@ import Foundation
         #expect(first == ["a", "b"])
         #expect(toggledGroup(items, selected: first) == [])
     }
+
+    @Test func sweepShowsOnlyGroupsThatWereCleaned() {
+        let items = [it("model", .aiModels), it("dd", .derivedData), it("cache", .appCaches)]
+        let outcomes: [String: ItemOutcome] = ["model": .deleted(bytes: 1), "dd": .trashed(bytes: 1), "cache": .failed("no")]
+        #expect(cleanedGroups(items, outcomes: outcomes) == [.xcode, .downloads])
+        #expect(cleanedGroups([it("cache", .appCaches)], outcomes: outcomes) == [])
+        #expect(cleanedGroups([it("gone", .appCaches)], outcomes: ["gone": .alreadyGone]) == [])
+    }
 }

@@ -39,3 +39,14 @@ public func toggledGroup(_ items: [CleanItem], selected: Set<String>) -> Set<Str
     let tickable = items.filter(\.isGroupTickable).map(\.id)
     return tickable.allSatisfy(selected.contains) ? selected.subtracting(items.map(\.id)) : selected.union(tickable)
 }
+
+/// Groups that lost at least one item in a clean, in panel order.
+public func cleanedGroups(_ items: [CleanItem], outcomes: [String: ItemOutcome]) -> [CategoryGroup] {
+    let cleaned = Set(items.filter {
+        switch outcomes[$0.id] {
+        case .trashed, .deleted: true
+        case .alreadyGone, .failed, nil: false
+        }
+    }.map(\.category.group))
+    return CategoryGroup.allCases.filter(cleaned.contains)
+}

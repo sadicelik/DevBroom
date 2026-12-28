@@ -29,8 +29,9 @@ import SwiftUI
         let trashed = model.selectedItems.filter { !$0.method.isPermanent }
         report.trashedBytes = trashed.reduce(0) { $0 + $1.sizeBytes }
         report.trashedItems = trashed.map { TrashedItem(url: URL(fileURLWithPath: "/Users/you/.Trash/\($0.name)"), bytes: $0.sizeBytes) }
+        trashed.forEach { report.outcomes[$0.id] = .trashed(bytes: $0.sizeBytes) }
         model.lastReport = report
-        render(CleanSheet(model: model, items: [], recentlyUnticked: [], dismiss: {}).padding(12),
+        render(CleanSheet(model: model, items: trashed, recentlyUnticked: [], animated: false, dismiss: {}).padding(12),
                width: 424, to: dir.appending(path: "clean-done.png"))
         defaults.removePersistentDomain(forName: "DevBroomScreenshots")  // exit(0) skips the defer
         exit(0)

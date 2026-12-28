@@ -6,6 +6,7 @@ struct CleanSheet: View {
     let model: AppModel
     let items: [CleanItem]
     let recentlyUnticked: [String]
+    var animated = true
     let dismiss: () -> Void
 
     @State private var understood = false
@@ -16,6 +17,9 @@ struct CleanSheet: View {
         let permanent = items.filter(\.method.isPermanent)
         VStack(alignment: .leading, spacing: 10) {
             if let report = model.lastReport {
+                // Empty after the panel was reopened, so an old result does not sweep again.
+                let cleaned = cleanedGroups(items, outcomes: report.outcomes)
+                if !cleaned.isEmpty { SweepView(groups: cleaned, animated: animated) }
                 result(report)
                 purge(report)
                 Button("Done") { model.lastReport = nil; model.trashPurge = nil; dismiss() }
@@ -25,6 +29,7 @@ struct CleanSheet: View {
                 let p = model.cleanProgress ?? (0, items.count)
                 ProgressView("Cleaning \(p.done) of \(p.total)", value: Double(p.done), total: Double(max(p.total, 1)))
             } else {
+                Text("Clean \(bytes(items.reduce(0) { $0 + $1.sizeBytes }))?").font(.system(size: 17, weight: .semibold))
                 if !recentlyUnticked.isEmpty {
                     Text("Recently used, unticked: " + recentlyUnticked.joined(separator: ", "))
                         .font(.caption).foregroundStyle(.secondary)
@@ -63,6 +68,7 @@ struct CleanSheet: View {
             }
             ForEach(items) { item in
                 HStack(alignment: .firstTextBaseline) {
+                    Circle().fill(item.category.group.color).frame(width: 8, height: 8).accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(item.name).lineLimit(1)
                         if !item.detail.isEmpty {
@@ -107,7 +113,7 @@ struct CleanSheet: View {
     @ViewBuilder private func result(_ r: CleanReport) -> some View {
         let parts = [r.trashedBytes > 0 ? "Moved \(bytes(r.trashedBytes)) to the Trash" : nil,
                      r.deletedBytes > 0 ? "Deleted \(bytes(r.deletedBytes)) permanently" : nil].compactMap { $0 }
-        Text(parts.isEmpty ? "Nothing was removed" : parts.joined(separator: " · ")).font(.headline)
+        Text(parts.isEmpty ? "Nothing was removed" : parts.joined(separator: " · ")).font(.system(size: 20, weight: .bold))
         if case .deleted = r.outcomes["docker"] {
             Text("Docker: space returns within a few minutes").font(.caption).foregroundStyle(.secondary)
         }
