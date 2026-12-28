@@ -42,4 +42,12 @@ import Foundation
         #expect(cleanedGroups([it("cache", .appCaches)], outcomes: outcomes) == [])
         #expect(cleanedGroups([it("gone", .appCaches)], outcomes: ["gone": .alreadyGone]) == [])
     }
+
+    @Test func redownloadsAreNamedForAWholeCategory() {
+        let npm = it("npm", .packageCaches), maven = it("maven", .packageCaches, kind: .redownload)
+        #expect(redownloadNote([npm]) == nil)
+        #expect(redownloadNote([]) == nil)
+        #expect(redownloadNote([maven]) == "re-download")
+        #expect(redownloadNote([npm, maven]) == "includes re-downloads")
+    }
 }

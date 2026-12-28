@@ -286,7 +286,8 @@ private struct CategoryRow: View {
 
     @ViewBuilder private var caption: some View {
         if !category.items.isEmpty {
-            Text(category.items.count == 1 ? "1 item" : "\(category.items.count) items")
+            Text([category.items.count == 1 ? "1 item" : "\(category.items.count) items", redownloadNote(category.items)]
+                .compactMap { $0 }.joined(separator: " · "))
                 .font(.caption).foregroundStyle(.secondary)
         }
         switch category.status {

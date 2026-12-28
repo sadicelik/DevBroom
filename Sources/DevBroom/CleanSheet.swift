@@ -71,8 +71,9 @@ struct CleanSheet: View {
                     Circle().fill(item.category.group.color).frame(width: 8, height: 8).accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(item.name).lineLimit(1)
-                        if !item.detail.isEmpty {
-                            Text(item.detail).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                        let detail = [item.detail, redownloadNote([item]) ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")
+                        if !detail.isEmpty {
+                            Text(detail).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
                         }
                     }
                     Spacer()

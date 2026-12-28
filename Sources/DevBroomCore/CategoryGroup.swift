@@ -50,3 +50,10 @@ public func cleanedGroups(_ items: [CleanItem], outcomes: [String: ItemOutcome])
     }.map(\.category.group))
     return CategoryGroup.allCases.filter(cleaned.contains)
 }
+
+/// Says that `items` must be downloaded again after cleaning; nil when they all rebuild themselves.
+/// Shown where the items' own rows are not: a closed category and the Clean summary.
+public func redownloadNote(_ items: [CleanItem]) -> String? {
+    guard items.contains(where: { $0.kind == .redownload }) else { return nil }
+    return items.allSatisfy { $0.kind == .redownload } ? "re-download" : "includes re-downloads"
+}
